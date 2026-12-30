@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WARROOM — Real-time Strategy</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+</head>
+<body>
+<div id="auth" class="auth-wrap">
+  <div class="auth-card">
+    <div class="brand-mark">W</div><p class="eyebrow">REAL-TIME STRATEGY</p><h1>WARROOM</h1>
+    <p class="muted">Command the map. Coordinate your team.</p>
+    <div class="tabs"><button class="tab active" data-auth="login">Sign in</button><button class="tab" data-auth="register">Create account</button></div>
+    <form id="authForm"><label>Username<input id="username" minlength="3" maxlength="18" required autocomplete="username"></label><label>Password<input id="password" type="password" minlength="8" required autocomplete="current-password"></label><button class="primary full" type="submit" id="authSubmit">Sign in</button></form>
+    <p id="authError" class="error"></p><small class="muted">Use a unique password. This is an early game build; don't reuse an important password.</small>
+  </div>
+</div>
+<div id="app" class="shell hidden">
+<header class="topbar"><div class="brand"><span class="brand-mark small">W</span><span>WARROOM</span></div><div class="top-stats"><span id="topLevel">LVL 1</span><span id="topCoins">◈ 25,000</span><button id="logout" class="quiet">Sign out</button></div></header>
+<aside class="sidebar">
+  <button class="nav active" data-view="dashboard">▦ <span>Command</span></button>
+  <button class="nav" data-view="battle">◎ <span>Battle room</span></button>
+  <button class="nav" data-view="shop">▤ <span>Unit shop</span></button>
+  <button class="nav" data-view="inventory">▣ <span>Inventory</span></button>
+  <button class="nav" data-view="achievements">◇ <span>Achievements</span></button>
+  <div class="side-bottom"><span class="status-dot"></span> SYSTEM ONLINE</div>
+</aside>
+<main class="main">
+<section id="view-dashboard" class="view">
+  <div class="page-head"><div><p class="eyebrow">COMMAND OVERVIEW</p><h2>Welcome, <span id="welcomeName">Commander</span></h2><p class="muted">Your command centre is ready.</p></div><button class="primary" data-goto="battle">Enter battle room →</button></div>
+  <div class="stats-grid"><div class="stat-card"><span>LEVEL</span><strong id="dashLevel">1</strong><small id="dashXp">0 XP</small></div><div class="stat-card"><span>COINS</span><strong id="dashCoins">25,000</strong><small>Earned through play</small></div><div class="stat-card"><span>UNITS OWNED</span><strong id="dashUnits">0</strong><small>Across your inventory</small></div><div class="stat-card"><span>ACHIEVEMENTS</span><strong id="dashAchievements">0</strong><small>Milestones unlocked</small></div></div>
+  <div class="panel"><div class="panel-head"><div><p class="eyebrow">QUICK START</p><h3>How to play</h3></div></div><div class="quick-grid"><div><b>01 / Prepare</b><p>Collect units and set a loadout before entering a match.</p></div><div><b>02 / Coordinate</b><p>Join a room, choose your side, and ready up with your team.</p></div><div><b>03 / Control</b><p>Secure connected regions and protect your headquarters.</p></div></div></div>
+  <div class="panel"><div class="panel-head"><div><p class="eyebrow">YOUR PROGRESS</p><h3>Commander profile</h3></div></div><div class="progress-track"><div id="xpBar" class="progress-fill"></div></div><p id="xpText" class="muted">0 / 100 XP to next level</p></div>
+</section>
+<section id="view-battle" class="view hidden">
+  <div class="page-head"><div><p class="eyebrow">MULTIPLAYER OPERATIONS</p><h2>Battle room</h2><p class="muted">Create a room or join one using its five-character code.</p></div></div>
+  <div class="battle-actions panel"><div><h3>Create a match</h3><label>Fictional map<select id="mapSelect"></select></label><button id="createRoom" class="primary">Create room</button></div><div><h3>Join a match</h3><label>Room code<input id="roomCode" maxlength="5" placeholder="ABCDE"></label><button id="joinRoom" class="secondary">Join room</button></div></div>
+  <div id="roomPanel" class="panel hidden"><div class="panel-head"><div><p class="eyebrow">ACTIVE ROOM</p><h3>Room <span id="roomCodeLabel"></span></h3></div><span id="roomStatus" class="pill">LOBBY</span></div><div class="room-layout"><div><div class="room-meta"><span id="roomMap"></span><span id="playerCount"></span></div><div id="players" class="players"></div><div class="loadout-box"><h4>Pre-match loadout</h4><p class="muted">Select owned units. Maximum combined loadout: 10,000 units.</p><div id="loadoutList"></div><p id="loadoutTotal" class="loadout-total">0 / 10,000</p></div><div class="button-row"><button id="readyBtn" class="primary">Ready up</button><button id="withdrawBtn" class="danger hidden">Withdraw</button></div></div><div class="room-side"><h4>Match feed</h4><div id="eventFeed" class="feed"></div><p class="muted tiny">Match timer: up to 30 minutes. The room does not pause when a player leaves.</p></div></div></div>
+  <div id="matchPanel" class="panel hidden"><div class="panel-head"><div><p class="eyebrow">LIVE OPERATIONS</p><h3 id="matchTitle">Territory control</h3></div><strong id="timer" class="timer">30:00</strong></div><div class="map-toolbar"><button class="map-mode active" data-mode="2d">2D map</button><button class="map-mode" data-mode="3d">3D map</button><span class="muted tiny">Select a connected region to secure it.</span></div><div id="map2d" class="map-frame"></div><div id="map3d" class="map-frame hidden"></div><div class="map-legend"><span><i class="dot own"></i> Your side</span><span><i class="dot ally"></i> Teammate</span><span><i class="dot enemy"></i> Opposing side</span><span><i class="dot neutral"></i> Neutral</span></div><div class="button-row"><button id="withdrawLive" class="danger">Withdraw from match</button><span id="matchMessage" class="muted"></span></div></div>
+  <div id="roomList" class="panel"><div class="panel-head"><h3>Open rooms</h3><button id="refreshRooms" class="quiet">Refresh</button></div><div id="rooms"></div></div>
+</section>
+<section id="view-shop" class="view hidden">
+  <div class="page-head"><div><p class="eyebrow">RECRUITMENT & SUPPORT</p><h2>Unit shop</h2><p class="muted">Browse the 70-unit collection. Unit descriptions are abstract game roles.</p></div></div>
+  <div class="shop-tools"><input id="shopSearch" placeholder="Search units…"><select id="shopCategory"><option value="all">All categories</option><option>Infantry</option><option>Recon & intelligence</option><option>Ground vehicles</option><option>Air units</option><option>Naval units</option><option>Logistics & infrastructure</option><option>Legendary</option><option>Additional support</option></select></div><div id="shopGrid" class="unit-grid"></div>
+</section>
+<section id="view-inventory" class="view hidden"><div class="page-head"><div><p class="eyebrow">PERSONAL COLLECTION</p><h2>Inventory</h2><p class="muted">Your owned units and their roles.</p></div></div><div id="inventoryGrid" class="unit-grid"></div></section>
+<section id="view-achievements" class="view hidden"><div class="page-head"><div><p class="eyebrow">CAREER RECORD</p><h2>Achievements</h2><p class="muted">Milestones reward progress, not combat power.</p></div></div><div id="achievementGrid" class="achievement-grid"></div></section>
+</main>
+</div>
+<div id="toast" class="toast"></div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body></html>
