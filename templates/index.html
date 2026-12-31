@@ -22,6 +22,7 @@
   <button class="nav active" data-view="dashboard">▦ <span>Command</span></button>
   <button class="nav" data-view="battle">◎ <span>Battle room</span></button>
   <button class="nav" data-view="shop">▤ <span>Unit shop</span></button>
+  <button class="nav" data-view="coins">◈ <span>Coin store</span></button>
   <button class="nav" data-view="inventory">▣ <span>Inventory</span></button>
   <button class="nav" data-view="achievements">◇ <span>Achievements</span></button>
   <div class="side-bottom"><span class="status-dot"></span> SYSTEM ONLINE</div>
@@ -43,6 +44,27 @@
 <section id="view-shop" class="view hidden">
   <div class="page-head"><div><p class="eyebrow">RECRUITMENT & SUPPORT</p><h2>Unit shop</h2><p class="muted">Browse the 70-unit collection. Unit descriptions are abstract game roles.</p></div></div>
   <div class="shop-tools"><input id="shopSearch" placeholder="Search units…"><select id="shopCategory"><option value="all">All categories</option><option>Infantry</option><option>Recon & intelligence</option><option>Ground vehicles</option><option>Air units</option><option>Naval units</option><option>Logistics & infrastructure</option><option>Legendary</option><option>Additional support</option></select></div><div id="shopGrid" class="unit-grid"></div>
+</section>
+<section id="view-coins" class="view hidden">
+  <div class="page-head"><div><p class="eyebrow">VIRTUAL CURRENCY</p><h2>Coin store</h2><p class="muted">Track your balance, see how coins are earned, and review your recent activity.</p></div></div>
+  <div class="stats-grid coin-stats">
+    <div class="stat-card"><span>AVAILABLE COINS</span><strong id="coinBalance">0</strong><small>Ready to spend in the unit shop</small></div>
+    <div class="stat-card"><span>COIN PACKAGES</span><strong>Coming soon</strong><small>Not available in this test version</small></div>
+    <div class="stat-card"><span>PAYMENTS</span><strong>Disabled</strong><small>No real-money purchases</small></div>
+    <div class="stat-card"><span>TRANSACTION LOG</span><strong id="coinTransactionCount">0</strong><small>Latest account activity</small></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><div><p class="eyebrow">EARN COINS</p><h3>How to build your balance</h3></div></div>
+    <div class="quick-grid">
+      <div><b>01 / Welcome bonus</b><p>New accounts receive 25,000 starter coins.</p></div>
+      <div><b>02 / Match rewards</b><p>Earn coins when a match is completed and its result is recorded.</p></div>
+      <div><b>03 / Spend wisely</b><p>Use coins in the Unit Shop to add units to your collection.</p></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><div><p class="eyebrow">ACCOUNT RECORD</p><h3>Recent coin activity</h3></div><button id="refreshCoinHistory" class="secondary">Refresh</button></div>
+    <div id="coinHistory"><p class="muted">Loading transaction history…</p></div>
+  </div>
 </section>
 <section id="view-inventory" class="view hidden"><div class="page-head"><div><p class="eyebrow">PERSONAL COLLECTION</p><h2>Inventory</h2><p class="muted">Your owned units and their roles.</p></div></div><div id="inventoryGrid" class="unit-grid"></div></section>
 <section id="view-achievements" class="view hidden"><div class="page-head"><div><p class="eyebrow">CAREER RECORD</p><h2>Achievements</h2><p class="muted">Milestones reward progress, not combat power.</p></div></div><div id="achievementGrid" class="achievement-grid"></div></section>

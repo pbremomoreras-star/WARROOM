@@ -105,6 +105,7 @@ def init_db():
     conn = sqlite3.connect(DB_PATH)
     conn.execute("CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, username TEXT UNIQUE, password TEXT, coins INTEGER DEFAULT 25000, xp INTEGER DEFAULT 0, level INTEGER DEFAULT 1, inventory TEXT, achievements TEXT, created REAL)")
     conn.execute("CREATE TABLE IF NOT EXISTS rooms (code TEXT PRIMARY KEY, host TEXT, map_name TEXT, status TEXT, created REAL, state TEXT)")
+    conn.execute("CREATE TABLE IF NOT EXISTS coin_transactions (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, amount INTEGER NOT NULL, reason TEXT NOT NULL, created REAL NOT NULL)")
     conn.commit(); conn.close()
 
 def pw_hash(p): return generate_password_hash(p)
@@ -165,6 +166,8 @@ def register():
     try:
         cur=db().execute("INSERT INTO users(username,password,inventory,achievements,created) VALUES(?,?,?,?,?)",
                          (name,pw_hash(password),json.dumps(starter_inventory), "[]",time.time()))
+        db().commit()
+        db().execute("INSERT INTO coin_transactions(user_id,amount,reason,created) VALUES(?,?,?,?)",(cur.lastrowid,25000,"Welcome bonus",time.time()))
         db().commit(); session["uid"]=cur.lastrowid
     except sqlite3.IntegrityError: return jsonify(error="That username is already taken."),409
     return jsonify(user=user_dict(current_user()))
@@ -191,7 +194,9 @@ def buy():
     inv=json.loads(u["inventory"]); key=str(unit["id"])
     if u["coins"]<unit["price"]: return jsonify(error="Not enough coins."),400
     inv[key]=inv.get(key,0)+1
-    db().execute("UPDATE users SET coins=coins-?,inventory=? WHERE id=?",(unit["price"],json.dumps(inv),u["id"])); db().commit()
+    db().execute("UPDATE users SET coins=coins-?,inventory=? WHERE id=?",(unit["price"],json.dumps(inv),u["id"]))
+    db().execute("INSERT INTO coin_transactions(user_id,amount,reason,created) VALUES(?,?,?,?)",(u["id"],-unit["price"],f"Unit acquired: {unit['name']}",time.time()))
+    db().commit()
     return jsonify(user=user_dict(current_user()),message=f"Added {unit['name']} to inventory.")
 
 @app.route("/api/room/create",methods=["POST"])
@@ -240,6 +245,9 @@ def get_room(code):
                 rowprog=db().execute("SELECT xp FROM users WHERE username=?",(p["username"],)).fetchone()
                 new_xp=rowprog["xp"]+xp
                 db().execute("UPDATE users SET coins=coins+?,xp=?,level=? WHERE username=?",(reward,new_xp,level_for(new_xp),p["username"]))
+                rewarded_user=db().execute("SELECT id FROM users WHERE username=?",(p["username"],)).fetchone()
+                if rewarded_user:
+                    db().execute("INSERT INTO coin_transactions(user_id,amount,reason,created) VALUES(?,?,?,?)",(rewarded_user["id"],reward,"Match reward",time.time()))
                 if s.get("winner")==p["team"]:
                     rowu=db().execute("SELECT achievements FROM users WHERE username=?",(p["username"],)).fetchone()
                     ach=json.loads(rowu["achievements"])
@@ -325,6 +333,13 @@ def achievement():
     ach=json.loads(u["achievements"])
     if name not in ach: ach.append(name); db().execute("UPDATE users SET achievements=? WHERE id=?",(json.dumps(ach),u["id"])); db().commit()
     return jsonify(user=user_dict(current_user()))
+
+@app.route("/api/coin-history")
+@login_required
+def coin_history():
+    u=current_user()
+    rows=db().execute("SELECT amount,reason,created FROM coin_transactions WHERE user_id=? ORDER BY id DESC LIMIT 50",(u["id"],)).fetchall()
+    return jsonify(transactions=[{"amount":r["amount"],"reason":r["reason"],"created":r["created"]} for r in rows])
 
 init_db()
 
